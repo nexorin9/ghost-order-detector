@@ -1,0 +1,32 @@
+{
+  "name": "ghost-order-detector",
+  "version": "1.0.0",
+  "description": "幽灵医嘱检测器 - 自动识别长期未执行的幽灵医嘱，按科室/医生统计幽灵率",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "ghost-order-detector": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "dev": "ts-node src/cli.ts"
+  },
+  "keywords": [
+    "hospital",
+    "medical",
+    "order",
+    "detection",
+    "ghost-order"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "commander": "^11.1.0",
+    "echarts": "^5.4.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.2"
+  }
+}
