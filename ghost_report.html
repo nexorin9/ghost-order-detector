@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幽灵医嘱检测报告</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #333; margin-bottom: 20px; }
+    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+    .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .card-title { color: #666; font-size: 14px; margin-bottom: 8px; }
+    .card-value { color: #333; font-size: 28px; font-weight: bold; }
+    .card-value.danger { color: #e74c3c; }
+    .card-value.warning { color: #f39c12; }
+    .card-value.success { color: #27ae60; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 20px; }
+    th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; color: #333; font-weight: 600; }
+    tr:hover { background: #f8f9fa; }
+    .ghost-rate { padding: 4px 8px; border-radius: 4px; font-weight: 500; }
+    .ghost-rate.high { background: #ffeaea; color: #e74c3c; }
+    .ghost-rate.medium { background: #fff4e6; color: #f39c12; }
+    .ghost-rate.low { background: #e8f5e9; color: #27ae60; }
+    .footer { text-align: center; color: #999; font-size: 12px; margin-top: 30px; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>幽灵医嘱检测报告</h1>
+
+    <div class="summary">
+      <div class="card">
+        <div class="card-title">总医嘱数</div>
+        <div class="card-value">1000</div>
+      </div>
+      <div class="card">
+        <div class="card-title">幽灵医嘱数</div>
+        <div class="card-value danger">59</div>
+      </div>
+      <div class="card">
+        <div class="card-title">平均幽灵率</div>
+        <div class="card-value warning">5.90%</div>
+      </div>
+      <div class="card">
+        <div class="card-title">涉及科室数</div>
+        <div class="card-value">5</div>
+      </div>
+    </div>
+
+    <h2 style="margin: 30px 0 15px; color: #333;">科室幽灵率排名</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>排名</th>
+          <th>科室</th>
+          <th>总医嘱数</th>
+          <th>幽灵医嘱数</th>
+          <th>幽灵率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td>1</td>
+            <td>内科</td>
+            <td>210</td>
+            <td>14</td>
+            <td><span class="ghost-rate medium">6.67%</span></td>
+          </tr><tr>
+            <td>2</td>
+            <td>外科</td>
+            <td>217</td>
+            <td>14</td>
+            <td><span class="ghost-rate medium">6.45%</span></td>
+          </tr><tr>
+            <td>3</td>
+            <td>急诊科</td>
+            <td>205</td>
+            <td>13</td>
+            <td><span class="ghost-rate medium">6.34%</span></td>
+          </tr><tr>
+            <td>4</td>
+            <td>儿科</td>
+            <td>164</td>
+            <td>9</td>
+            <td><span class="ghost-rate medium">5.49%</span></td>
+          </tr><tr>
+            <td>5</td>
+            <td>妇产科</td>
+            <td>204</td>
+            <td>9</td>
+            <td><span class="ghost-rate low">4.41%</span></td>
+          </tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin: 30px 0 15px; color: #333;">医生幽灵率排名 Top 10</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>排名</th>
+          <th>医生</th>
+          <th>科室</th>
+          <th>总医嘱数</th>
+          <th>幽灵医嘱数</th>
+          <th>幽灵率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td>1</td>
+            <td>黄医生</td>
+            <td>急诊科</td>
+            <td>23</td>
+            <td>3</td>
+            <td><span class="ghost-rate high">13.04%</span></td>
+          </tr><tr>
+            <td>2</td>
+            <td>张医生</td>
+            <td>内科</td>
+            <td>194</td>
+            <td>16</td>
+            <td><span class="ghost-rate medium">8.25%</span></td>
+          </tr><tr>
+            <td>3</td>
+            <td>赵医生</td>
+            <td>妇产科</td>
+            <td>13</td>
+            <td>1</td>
+            <td><span class="ghost-rate medium">7.69%</span></td>
+          </tr><tr>
+            <td>4</td>
+            <td>吴医生</td>
+            <td>妇产科</td>
+            <td>14</td>
+            <td>1</td>
+            <td><span class="ghost-rate medium">7.14%</span></td>
+          </tr><tr>
+            <td>5</td>
+            <td>王医生</td>
+            <td>外科</td>
+            <td>203</td>
+            <td>12</td>
+            <td><span class="ghost-rate medium">5.91%</span></td>
+          </tr><tr>
+            <td>6</td>
+            <td>杨医生</td>
+            <td>妇产科</td>
+            <td>186</td>
+            <td>10</td>
+            <td><span class="ghost-rate medium">5.38%</span></td>
+          </tr><tr>
+            <td>7</td>
+            <td>刘医生</td>
+            <td>儿科</td>
+            <td>169</td>
+            <td>9</td>
+            <td><span class="ghost-rate medium">5.33%</span></td>
+          </tr><tr>
+            <td>8</td>
+            <td>周医生</td>
+            <td>急诊科</td>
+            <td>175</td>
+            <td>7</td>
+            <td><span class="ghost-rate low">4%</span></td>
+          </tr><tr>
+            <td>9</td>
+            <td>李医生</td>
+            <td>内科</td>
+            <td>17</td>
+            <td>0</td>
+            <td><span class="ghost-rate low">0%</span></td>
+          </tr><tr>
+            <td>10</td>
+            <td>陈医生</td>
+            <td>内科</td>
+            <td>6</td>
+            <td>0</td>
+            <td><span class="ghost-rate low">0%</span></td>
+          </tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin: 30px 0 15px; color: #333;">幽灵医嘱明细</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>医嘱ID</th>
+          <th>科室</th>
+          <th>医生</th>
+          <th>医嘱类型</th>
+          <th>创建时间</th>
+          <th>悬停天数</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td>ORD00027</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/17</td>
+            <td><span class="ghost-rate high">13天</span></td>
+          </tr><tr>
+            <td>ORD00035</td>
+            <td>急诊科</td>
+            <td>周医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/21</td>
+            <td><span class="ghost-rate high">9天</span></td>
+          </tr><tr>
+            <td>ORD00053</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00060</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">8天</span></td>
+          </tr><tr>
+            <td>ORD00063</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">9天</span></td>
+          </tr><tr>
+            <td>ORD00076</td>
+            <td>内科</td>
+            <td>杨医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00080</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/16</td>
+            <td><span class="ghost-rate high">14天</span></td>
+          </tr><tr>
+            <td>ORD00090</td>
+            <td>外科</td>
+            <td>张医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/19</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00104</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/17</td>
+            <td><span class="ghost-rate high">14天</span></td>
+          </tr><tr>
+            <td>ORD00154</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">8天</span></td>
+          </tr><tr>
+            <td>ORD00162</td>
+            <td>外科</td>
+            <td>张医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/13</td>
+            <td><span class="ghost-rate high">17天</span></td>
+          </tr><tr>
+            <td>ORD00167</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00190</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00212</td>
+            <td>急诊科</td>
+            <td>王医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00224</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/17</td>
+            <td><span class="ghost-rate high">13天</span></td>
+          </tr><tr>
+            <td>ORD00228</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/19</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00236</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/16</td>
+            <td><span class="ghost-rate high">14天</span></td>
+          </tr><tr>
+            <td>ORD00243</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00265</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00290</td>
+            <td>急诊科</td>
+            <td>王医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">8天</span></td>
+          </tr><tr>
+            <td>ORD00300</td>
+            <td>急诊科</td>
+            <td>黄医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/18</td>
+            <td><span class="ghost-rate high">12天</span></td>
+          </tr><tr>
+            <td>ORD00315</td>
+            <td>外科</td>
+            <td>张医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/21</td>
+            <td><span class="ghost-rate high">9天</span></td>
+          </tr><tr>
+            <td>ORD00329</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">9天</span></td>
+          </tr><tr>
+            <td>ORD00422</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/11</td>
+            <td><span class="ghost-rate high">19天</span></td>
+          </tr><tr>
+            <td>ORD00428</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/19</td>
+            <td><span class="ghost-rate high">12天</span></td>
+          </tr><tr>
+            <td>ORD00459</td>
+            <td>急诊科</td>
+            <td>黄医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">8天</span></td>
+          </tr><tr>
+            <td>ORD00484</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00523</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">8天</span></td>
+          </tr><tr>
+            <td>ORD00555</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00574</td>
+            <td>急诊科</td>
+            <td>周医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/17</td>
+            <td><span class="ghost-rate high">14天</span></td>
+          </tr><tr>
+            <td>ORD00612</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00615</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/22</td>
+            <td><span class="ghost-rate high">8天</span></td>
+          </tr><tr>
+            <td>ORD00616</td>
+            <td>急诊科</td>
+            <td>赵医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/21</td>
+            <td><span class="ghost-rate high">9天</span></td>
+          </tr><tr>
+            <td>ORD00619</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00635</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/18</td>
+            <td><span class="ghost-rate high">12天</span></td>
+          </tr><tr>
+            <td>ORD00640</td>
+            <td>急诊科</td>
+            <td>周医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00642</td>
+            <td>急诊科</td>
+            <td>周医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00656</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/18</td>
+            <td><span class="ghost-rate high">12天</span></td>
+          </tr><tr>
+            <td>ORD00658</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/19</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00697</td>
+            <td>外科</td>
+            <td>周医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/15</td>
+            <td><span class="ghost-rate high">15天</span></td>
+          </tr><tr>
+            <td>ORD00705</td>
+            <td>急诊科</td>
+            <td>吴医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/21</td>
+            <td><span class="ghost-rate high">9天</span></td>
+          </tr><tr>
+            <td>ORD00706</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/18</td>
+            <td><span class="ghost-rate high">12天</span></td>
+          </tr><tr>
+            <td>ORD00726</td>
+            <td>儿科</td>
+            <td>刘医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr><tr>
+            <td>ORD00746</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00748</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/16</td>
+            <td><span class="ghost-rate high">15天</span></td>
+          </tr><tr>
+            <td>ORD00786</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>检查医嘱</td>
+            <td>2026/3/18</td>
+            <td><span class="ghost-rate high">12天</span></td>
+          </tr><tr>
+            <td>ORD00798</td>
+            <td>急诊科</td>
+            <td>周医生</td>
+            <td>护理医嘱</td>
+            <td>2026/3/17</td>
+            <td><span class="ghost-rate high">13天</span></td>
+          </tr><tr>
+            <td>ORD00833</td>
+            <td>内科</td>
+            <td>张医生</td>
+            <td>膳食医嘱</td>
+            <td>2026/3/19</td>
+            <td><span class="ghost-rate high">11天</span></td>
+          </tr><tr>
+            <td>ORD00848</td>
+            <td>外科</td>
+            <td>王医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/15</td>
+            <td><span class="ghost-rate high">15天</span></td>
+          </tr><tr>
+            <td>ORD00855</td>
+            <td>妇产科</td>
+            <td>杨医生</td>
+            <td>药品医嘱</td>
+            <td>2026/3/20</td>
+            <td><span class="ghost-rate high">10天</span></td>
+          </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <p>生成时间: 2026/3/31 05:26:07</p>
+      <p>阈值: 7天未执行的 pending 医嘱视为幽灵医嘱</p>
+      <p>@医务科内部使用 数据仅供参考</p>
+    </div>
+  </div>
+</body>
+</html>
