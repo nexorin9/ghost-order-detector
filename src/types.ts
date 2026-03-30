@@ -68,6 +68,12 @@ export interface AggregatedStats {
   ghostOrders: number;
   ghostRate: number;        // 幽灵率 (0-1)
   doctors: DoctorStats[];
+  // 雷达图专用字段
+  executionRate?: number;    // 执行率 (0-100)
+  avgExecutionDays?: number; // 平均执行天数
+  longTermOrderRatio?: number; // 长期医嘱占比 (0-100)
+  // 内部使用（雷达图归一化）
+  _normalizedOrders?: number;
 }
 
 /**

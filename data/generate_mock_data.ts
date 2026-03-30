@@ -107,20 +107,42 @@ function generateMockData() {
 
     const orderType = ORDER_TYPES[Math.floor(Math.random() * ORDER_TYPES.length)];
 
-    // 生成创建时间（使用高斯分布，让数据更真实）
-    // 大部分医嘱集中在近几天，少部分较旧
-    const daysAgo = Math.max(1, Math.round(gaussianRandom(7, 5)));
-    const createTime = generateRandomDate(daysAgo);
-
-    // 预期执行时间（创建后1-3天）
-    const expectedDaysLater = Math.floor(Math.random() * 3) + 1;
-    const expectedExecTime = new Date(createTime.getTime() + expectedDaysLater * 24 * 60 * 60 * 1000);
-
     // 根据科室幽灵率决定是否是幽灵医嘱
     const isGhost = Math.random() < DEPT_GHOST_RATES[dept.id];
 
+    // 生成创建时间：幽灵医嘱用宽分布（>7天），正常医嘱用窄分布（近期为主）
+    // 非幽灵的pending订单必须保证<3天（不属于幽灵）
+    let daysAgo: number;
+    let createTime: Date;
+
     if (isGhost) {
-      // 幽灵医嘱：状态为pending，且创建时间>7天
+      // 幽灵医嘱：创建时间 > 7 天（确保被幽灵检测器识别）
+      // 使用宽高斯分布偏向更旧的订单，模拟长期未处理
+      daysAgo = Math.max(8, Math.round(gaussianRandom(12, 4)));
+      createTime = generateRandomDate(daysAgo);
+    } else {
+      // 正常医嘱：时间分布更有层次感（不是均匀的）
+      // 大部分近期（1-7天），少部分较旧（8-15天），模拟工作节奏
+      const roll = Math.random();
+      if (roll < 0.60) {
+        // 60% 近期订单：1-5 天
+        daysAgo = Math.max(1, Math.round(gaussianRandom(3, 1.5)));
+      } else if (roll < 0.85) {
+        // 25% 中期订单：6-10 天
+        daysAgo = Math.max(6, Math.round(gaussianRandom(8, 1.5)));
+      } else {
+        // 15% 较旧订单：11-15 天（但会正常执行或取消）
+        daysAgo = Math.max(11, Math.round(gaussianRandom(13, 1.5)));
+      }
+      createTime = generateRandomDate(daysAgo);
+    }
+
+    // 预期执行时间（创建后1-3天）
+    let expectedDaysLater = Math.floor(Math.random() * 3) + 1;
+    let expectedExecTime = new Date(createTime.getTime() + expectedDaysLater * 24 * 60 * 60 * 1000);
+
+    if (isGhost) {
+      // 幽灵医嘱：状态为pending，创建时间>7天，无执行记录
       orders.push([
         orderId,
         patientId,
@@ -132,8 +154,16 @@ function generateMockData() {
         expectedExecTime.toISOString()
       ].join(','));
     } else {
-      // 正常医嘱：可能被执行或取消
-      const status = Math.random() < 0.92 ? 'executed' : (Math.random() < 0.5 ? 'cancelled' : 'pending');
+      // 正常医嘱：92%执行，4%取消，4% pending（但创建时间<3天，不属于幽灵）
+      const statusRoll = Math.random();
+      const status = statusRoll < 0.92 ? 'executed' : (statusRoll < 0.96 ? 'cancelled' : 'pending');
+      // 非幽灵的pending订单必须确保createTime很新（<=3天），且expectedExecTime同步更新
+      if (status === 'pending') {
+        daysAgo = Math.floor(Math.random() * 3) + 1; // 1-3天
+        createTime = generateRandomDate(daysAgo);
+        const newExpectedDaysLater = Math.floor(Math.random() * 3) + 1;
+        expectedExecTime = new Date(createTime.getTime() + newExpectedDaysLater * 24 * 60 * 60 * 1000);
+      }
       orders.push([
         orderId,
         patientId,
@@ -168,16 +198,30 @@ function generateMockData() {
   writeFileSync(ordersPath, orders.join('\n'), 'utf-8');
   writeFileSync(executionsPath, executions.join('\n'), 'utf-8');
 
-  console.log(`生成完成：`);
-  console.log(`- 医嘱数据：${orders.length - 1} 条 -> ${ordersPath}`);
-  console.log(`- 执行记录：${executions.length - 1} 条 -> ${executionsPath}`);
-
-  // 统计幽灵率
-  const ghostCount = orders.slice(1).filter(line => {
+  // 按科室统计幽灵率
+  const deptStats: Record<string, { total: number; ghost: number }> = {};
+  const deptNames: Record<string, string> = { D01: '内科', D02: '外科', D03: '儿科', D04: '妇产科', D05: '急诊科' };
+  orders.slice(1).forEach(line => {
     const fields = line.split(',');
-    return fields[6] === 'pending';
-  }).length;
-  console.log(`- 幽灵医嘱数：${ghostCount} (${(ghostCount / (orders.length - 1) * 100).toFixed(1)}%)`);
+    const deptId = fields[2];
+    if (!deptStats[deptId]) deptStats[deptId] = { total: 0, ghost: 0 };
+    deptStats[deptId].total++;
+    if (fields[6] === 'pending') deptStats[deptId].ghost++;
+  });
+
+  const ghostCount = Object.values(deptStats).reduce((sum, s) => sum + s.ghost, 0);
+  const totalCount = Object.values(deptStats).reduce((sum, s) => sum + s.total, 0);
+
+  console.log(`生成完成：`);
+  console.log(`- 医嘱数据：${totalCount} 条 -> ${ordersPath}`);
+  console.log(`- 执行记录：${executions.length - 1} 条 -> ${executionsPath}`);
+  console.log(`- 幽灵医嘱数：${ghostCount} (${(ghostCount / totalCount * 100).toFixed(1)}%)`);
+  console.log(`各科室幽灵率分布：`);
+  Object.entries(deptStats).forEach(([dept, stats]) => {
+    const target = (DEPT_GHOST_RATES[dept] * 100).toFixed(0);
+    const actual = (stats.ghost / stats.total * 100).toFixed(1);
+    console.log(`  ${deptNames[dept]}(${dept}): ${actual}% (目标 ${target}%)`);
+  });
 }
 
 // 加权随机选择
